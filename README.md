@@ -1,19 +1,24 @@
-# HYPHA Chord Lab
+# RUIDO / CODE 9.0
 
-A browser-based harmony lab for exploring chord progressions and hearing them instantly.
+An audiovisual creative-coding lab that runs locally in the browser. Write code in JavaScript, p5.js, Python (Pyodide) or an experimental video engine, layer it, and make it react to sound.
 
-**Live demo:** https://albaraov.github.io/hypha-chord-lab/
+## Features
+- Layered compositions with JavaScript, p5.js, Python and experimental video engines
+- Audio-reactive visuals: bass/mid/high bands, beat and BPM estimation, waveform and spectrum
+- Sound choreography, gesture recording, MIDI control and a visual score timeline
+- Pattern library, project save/restore (JSON), PNG and real-time video export
 
-![HYPHA Chord Lab](hypha-chord-lab-preview.png)
+## Run locally
+1. Install Python 3.
+2. Run `python3 server.py` (Windows: `py -3 server.py`), or use `iniciar_ruido.command` (Mac) / `iniciar_ruido.bat` (Windows).
+3. Open `http://localhost:8000` in Chrome.
 
-## What it does
-- Type or pick a chord progression and see the notes of each chord.
-- Listen to it with different instruments and playing modes (chords, arpeggio, drone, riff, bass roots).
-- Adjust tempo, duration, filter, reverb and volume.
-- Generates ready-to-use Strudel live-coding code that you can copy or open in Strudel.
+Do not open `index.html` via `file://`. p5.js and Pyodide are loaded from jsDelivr on demand, so an internet connection is needed for those engines.
 
-## Tech
-Single HTML file, vanilla JavaScript and the Web Audio API. Sounds are synthesized locally in the browser.
+## Status
+Experimental. Unit tests (`tests/`) use simulated workers and DOM and do not certify playback or export in a real browser. Only run code you trust.
+
+> Note: the interface is in English; some in-app messages, the manual and the code examples are still in Spanish.
 
 ## Author
 Alba Rodríguez Álvarez · Sound designer & creative coder
