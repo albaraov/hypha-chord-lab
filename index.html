@@ -1,12 +1,316 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUIDO / Creative Lab</title><link rel="stylesheet" href="css/styles.css"></head>
-<body><header><div class="brand">RUIDO<span>®</span><small> CODE / 9.0</small></div><div class="actions"><button id="patternsOpen">My patterns</button><button id="manualOpen">Manual / learn</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="new">New</button><button id="recovery" disabled>Restore backup</button><button id="save">Save project</button><label class="button">Open<input id="open" type="file" accept=".json"></label><button id="png">PNG</button><label>Resolution <select id="exportResolution"><option value="1080">Full HD</option><option value="2160">4K</option><option value="native">Original</option></select></label><label>FPS <select id="exportFps"><option value="60">60</option><option value="30">30</option></select></label><button class="accent" id="export">Export video</button></div></header>
-<main class="coding-mode"><aside id="leftPanel"><h2>01 / Layers</h2><label for="newLanguage">Engine for the new layer</label><select id="newLanguage" class="wide"></select><button id="addCode" class="wide">+ Code layer</button><div id="layers"></div><div class="actions"><button id="up" title="Move layer up">↑</button><button id="down" title="Move layer down">↓</button><button id="duplicate">Duplicate</button><button id="remove">Delete</button></div><h2>02 / Signal</h2><label class="button wide">Load audio or video<input type="file" id="media" accept="audio/*,video/*"></label><p id="mediaName">No file · free composition</p><div id="beatLamp" role="status">BEAT · waiting for audio</div><button id="mic" class="wide">Enable microphone</button><div id="meters"></div><canvas id="spectrum" width="220" height="65" aria-label="Frequency spectrum"></canvas><p id="tempo">Tempo: —</p><label>BPM manual <input id="manualBpm" type="number" min="0" max="300" value="0"></label><p class="muted">0 = automatic. Adjust the offset to align the beats.</p><label>Offset (s) <input id="beatOffset" type="number" min="-10" max="10" step="0.01" value="0"></label><button id="clearMedia" class="wide">Disconnect signal</button><label>Analysis gain <input id="gain" type="range" min="0.2" max="4" step="0.1" value="1"></label><label>Rhythm sensitivity <input id="sensitivity" type="range" min="0.5" max="2.5" step="0.05" value="1.35"></label><label>Motion tail <input id="release" type="range" min="0.06" max="0.65" step="0.01" value="0.18"></label><section class="dance-controls"><h2>03 / Sound choreography</h2><label><input id="autoDance" type="checkbox" checked> Auto dance</label><label>Motion <select id="danceProfile"><option value="suave">Soft / contemplative</option><option value="organico" selected>Organic</option><option value="pulso">Pulse / percussion</option></select></label><label>Intensity <output id="danceAmountLabel">65%</output><input id="danceAmount" type="range" min="0" max="150" value="65" step="5"></label><p id="danceStatus" class="muted" role="status">Waiting for sound</p><p class="muted">Animates any code without rewriting it. You can exclude a layer from the editor.</p></section></aside>
-<section class="workspace"><div class="toolbar"><button id="panels">Panels</button><button id="full">Full screen</button><button id="play">Pause</button><button id="reset">Reset time</button><label>Format <select id="format"><option value="1280,720">16:9</option><option value="1080,1080">1:1</option><option value="1080,1350">4:5</option><option value="720,1280">9:16</option></select></label><label>Background <input id="background" type="color" value="#08090b"></label><label title="Ignores backgrounds set by code layers"><input id="studioBackground" type="checkbox"> Use editor background</label></div><div class="stage" id="stage"><canvas id="canvas" width="1280" height="720" aria-label="Composition canvas"></canvas></div><div class="toolbar"><span id="diagnostics" class="muted">Measuring FPS…</span><span id="clock">00:00</span><span id="status" role="status">Studio open</span><span class="muted">Drag to move the layer</span></div><details id="artistPanel" class="artist-panel" open><summary>GESTURE / MATTER / LIVE — manual intervention</summary>
-<div class="actions"><label>Tool <select id="artTool"><option value="move">Move layer</option><option value="gesture">Gesture for code</option><option value="ink">White ink</option><option value="scratch">Incision</option><option value="erase">Erase matter</option><option value="reveal">Reveal mask</option></select></label><label>Stroke <input id="artBrush" type="range" min="1" max="100" value="12"></label><label><input id="artRecord" type="checkbox"> Record gestures</label><button id="artClear">Clear marks</button><button id="artClearGesture">Delete gestures</button><button id="artMidi">Connect MIDI</button></div><p id="artStatus" class="muted">Select a tool and draw on the canvas. Gestures are recorded during playback.</p><div id="artKnobs" class="art-knobs"></div><div class="actions"><label>Seed <input id="artSeed" type="number" min="0" max="2147483647" value="1"></label><button id="artFreeze">Freeze time</button><label><input id="artReverse" type="checkbox"> Reverse time</label><label>Loop start <input id="artLoopStart" type="number" min="0" step="0.1" value="0"></label><label>Loop end <input id="artLoopEnd" type="number" min="0" step="0.1" value="0"></label></div><label>Artist notebook <textarea id="artNotes" rows="3" maxlength="4000" placeholder="Decisions, tests, variations…"></textarea></label></details><section id="codePanel" class="code-panel"><h2>CODE / Creative coding</h2><p class="muted">Choose JavaScript, p5.js, Python or Experimental video for each layer. Edit the algorithm and press Run. Python may take a while to load the first time.</p><div class="actions"><label>Engine <select id="language"></select></label><select id="codeExample" aria-label="Examples"></select><button id="loadExample">Load example</button><button id="patternSave">Save pattern</button><button id="runCode" class="accent">Run code</button></div><section id="videoControls" hidden><label class="button">Import layer video<input type="file" id="videoFile" accept="video/*,.mov,.mp4,.webm"></label><p id="videoFileName" class="muted"></p><p class="muted">Video has no sound of its own; load music from Signal. When opening a project, import the file again.</p></section><textarea id="codeEditor" spellcheck="false" aria-label="Creative code"></textarea><p id="draftStatus" class="muted"></p><p id="codeStatus" role="status"></p><div class="actions"><label><input id="layerDance" type="checkbox" checked> This layer dances</label><label>Layer color <input id="layerColor" type="color" value="#ffffff"></label><label><input id="overrideColor" type="checkbox"> Override code colors</label></div><details><summary>RUIDO JavaScript and Python quick reference</summary><p>Origin (0,0) at the center of the layer. Variables: width, height, time, audio.bass, audio.mid, audio.high, audio.volume, audio.beat, audio.kick, audio.onset, audio.flux, audio.bpm, audio.beatPhase, audio.waveform, audio.spectrum. BPM and phase are estimates or manual settings.</p><pre>circle(x,y,radius,color,alpha)
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RUIDO / Creative Lab</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+  <header>
+    <div class="brand">RUIDO<span>®</span><small> CODE / 9.0</small></div>
+
+    <div class="actions">
+      <button id="patternsOpen">My patterns</button>
+      <button id="manualOpen">Manual / learn</button>
+      <button id="undo">Undo</button>
+      <button id="redo">Redo</button>
+      <button id="new">New</button>
+      <button id="recovery" disabled>Restore backup</button>
+      <button id="save">Save project</button>
+      <label class="button">Open<input id="open" type="file" accept=".json"></label>
+      <button id="png">PNG</button>
+
+      <label>Resolution
+        <select id="exportResolution">
+          <option value="1080">Full HD</option>
+          <option value="2160">4K</option>
+          <option value="native">Original</option>
+        </select>
+      </label>
+
+      <label>FPS
+        <select id="exportFps">
+          <option value="60">60</option>
+          <option value="30">30</option>
+        </select>
+      </label>
+
+      <button class="accent" id="export">Export video</button>
+    </div>
+  </header>
+
+  <main class="coding-mode">
+
+    <!-- Left panel: layers, signal, dance -->
+    <aside id="leftPanel">
+      <h2>01 / Layers</h2>
+
+      <label for="newLanguage">Engine for the new layer</label>
+      <select id="newLanguage" class="wide"></select>
+      <button id="addCode" class="wide">+ Code layer</button>
+
+      <div id="layers"></div>
+
+      <div class="actions">
+        <button id="up" title="Move layer up">↑</button>
+        <button id="down" title="Move layer down">↓</button>
+        <button id="duplicate">Duplicate</button>
+        <button id="remove">Delete</button>
+      </div>
+
+      <h2>02 / Signal</h2>
+
+      <label class="button wide">Load audio or video
+        <input type="file" id="media" accept="audio/*,video/*">
+      </label>
+      <p id="mediaName">No file · free composition</p>
+
+      <div id="beatLamp" role="status">BEAT · waiting for audio</div>
+      <button id="mic" class="wide">Enable microphone</button>
+
+      <div id="meters"></div>
+      <canvas id="spectrum" width="220" height="65" aria-label="Frequency spectrum"></canvas>
+
+      <p id="tempo">Tempo: —</p>
+      <label>BPM manual
+        <input id="manualBpm" type="number" min="0" max="300" value="0">
+      </label>
+      <p class="muted">0 = automatic. Adjust the offset to align the beats.</p>
+      <label>Offset (s)
+        <input id="beatOffset" type="number" min="-10" max="10" step="0.01" value="0">
+      </label>
+
+      <button id="clearMedia" class="wide">Disconnect signal</button>
+
+      <label>Analysis gain
+        <input id="gain" type="range" min="0.2" max="4" step="0.1" value="1">
+      </label>
+      <label>Rhythm sensitivity
+        <input id="sensitivity" type="range" min="0.5" max="2.5" step="0.05" value="1.35">
+      </label>
+      <label>Motion tail
+        <input id="release" type="range" min="0.06" max="0.65" step="0.01" value="0.18">
+      </label>
+
+      <section class="dance-controls">
+        <h2>03 / Sound choreography</h2>
+
+        <label><input id="autoDance" type="checkbox" checked> Auto dance</label>
+
+        <label>Motion
+          <select id="danceProfile">
+            <option value="suave">Soft / contemplative</option>
+            <option value="organico" selected>Organic</option>
+            <option value="pulso">Pulse / percussion</option>
+          </select>
+        </label>
+
+        <label>Intensity <output id="danceAmountLabel">65%</output>
+          <input id="danceAmount" type="range" min="0" max="150" value="65" step="5">
+        </label>
+
+        <p id="danceStatus" class="muted" role="status">Waiting for sound</p>
+        <p class="muted">Animates any code without rewriting it. You can exclude a layer from the editor.</p>
+      </section>
+    </aside>
+
+    <!-- Main workspace -->
+    <section class="workspace">
+
+      <div class="toolbar">
+        <button id="panels">Panels</button>
+        <button id="full">Full screen</button>
+        <button id="play">Pause</button>
+        <button id="reset">Reset time</button>
+
+        <label>Format
+          <select id="format">
+            <option value="1280,720">16:9</option>
+            <option value="1080,1080">1:1</option>
+            <option value="1080,1350">4:5</option>
+            <option value="720,1280">9:16</option>
+          </select>
+        </label>
+
+        <label>Background
+          <input id="background" type="color" value="#08090b">
+        </label>
+
+        <label title="Ignores backgrounds set by code layers">
+          <input id="studioBackground" type="checkbox"> Use editor background
+        </label>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="canvas" width="1280" height="720" aria-label="Composition canvas"></canvas>
+      </div>
+
+      <div class="toolbar">
+        <span id="diagnostics" class="muted">Measuring FPS…</span>
+        <span id="clock">00:00</span>
+        <span id="status" role="status">Studio open</span>
+        <span class="muted">Drag to move the layer</span>
+      </div>
+
+      <!-- Manual drawing / gesture tools -->
+      <details id="artistPanel" class="artist-panel" open>
+        <summary>GESTURE / MATTER / LIVE — manual intervention</summary>
+
+        <div class="actions">
+          <label>Tool
+            <select id="artTool">
+              <option value="move">Move layer</option>
+              <option value="gesture">Gesture for code</option>
+              <option value="ink">White ink</option>
+              <option value="scratch">Incision</option>
+              <option value="erase">Erase matter</option>
+              <option value="reveal">Reveal mask</option>
+            </select>
+          </label>
+          <label>Stroke <input id="artBrush" type="range" min="1" max="100" value="12"></label>
+          <label><input id="artRecord" type="checkbox"> Record gestures</label>
+          <button id="artClear">Clear marks</button>
+          <button id="artClearGesture">Delete gestures</button>
+          <button id="artMidi">Connect MIDI</button>
+        </div>
+
+        <p id="artStatus" class="muted">Select a tool and draw on the canvas. Gestures are recorded during playback.</p>
+
+        <div id="artKnobs" class="art-knobs"></div>
+
+        <div class="actions">
+          <label>Seed <input id="artSeed" type="number" min="0" max="2147483647" value="1"></label>
+          <button id="artFreeze">Freeze time</button>
+          <label><input id="artReverse" type="checkbox"> Reverse time</label>
+          <label>Loop start <input id="artLoopStart" type="number" min="0" step="0.1" value="0"></label>
+          <label>Loop end <input id="artLoopEnd" type="number" min="0" step="0.1" value="0"></label>
+        </div>
+
+        <label>Artist notebook
+          <textarea id="artNotes" rows="3" maxlength="4000" placeholder="Decisions, tests, variations…"></textarea>
+        </label>
+      </details>
+
+      <!-- Code editor -->
+      <section id="codePanel" class="code-panel">
+        <h2>CODE / Creative coding</h2>
+        <p class="muted">Choose JavaScript, p5.js, Python or Experimental video for each layer. Edit the algorithm and press Run. Python may take a while to load the first time.</p>
+
+        <div class="actions">
+          <label>Engine <select id="language"></select></label>
+          <select id="codeExample" aria-label="Examples"></select>
+          <button id="loadExample">Load example</button>
+          <button id="patternSave">Save pattern</button>
+          <button id="runCode" class="accent">Run code</button>
+        </div>
+
+        <section id="videoControls" hidden>
+          <label class="button">Import layer video
+            <input type="file" id="videoFile" accept="video/*,.mov,.mp4,.webm">
+          </label>
+          <p id="videoFileName" class="muted"></p>
+          <p class="muted">Video has no sound of its own; load music from Signal. When opening a project, import the file again.</p>
+        </section>
+
+        <textarea id="codeEditor" spellcheck="false" aria-label="Creative code"></textarea>
+        <p id="draftStatus" class="muted"></p>
+        <p id="codeStatus" role="status"></p>
+
+        <div class="actions">
+          <label><input id="layerDance" type="checkbox" checked> This layer dances</label>
+          <label>Layer color <input id="layerColor" type="color" value="#ffffff"></label>
+          <label><input id="overrideColor" type="checkbox"> Override code colors</label>
+        </div>
+
+        <details>
+          <summary>RUIDO JavaScript and Python quick reference</summary>
+          <p>Origin (0,0) at the center of the layer. Variables: width, height, time, audio.bass, audio.mid, audio.high, audio.volume, audio.beat, audio.kick, audio.onset, audio.flux, audio.bpm, audio.beatPhase, audio.waveform, audio.spectrum. BPM and phase are estimates or manual settings.</p>
+<pre>circle(x,y,radius,color,alpha)
 ellipse(x,y,rx,ry,angle,color,alpha)
 line(x,y,x2,y2,color,width)
 rect(x,y,w,h,color)
 text(text,x,y,size,color,alpha)
-background(color)</pre></details></section><details class="diagnostic-panel"><summary>Diagnostics / activity log</summary><pre id="diagnosticLog" class="muted"></pre><button id="downloadLog">Download log</button></details><section class="timeline"><h2>04 / Audio and time</h2><div class="actions"><label>Duration <input id="duration" type="number" min="1" max="3600" value="12"> s</label></div><details class="artist-panel" open><summary>SCORE / visual score</summary><div class="actions"><label>In (s) <input id="artStart" type="number" min="0" step="0.1" value="0"></label><label>Out (s) <input id="artEnd" type="number" min="0" step="0.1" value="3600"></label><label>Opacity <input id="artOpacity" type="range" min="0" max="1" step="0.01" value="1"></label><label>Scale <input id="artScale" type="range" min="0.05" max="3" step="0.01" value="1"></label><label>Rotation <input id="artRotation" type="range" min="-360" max="360" step="1" value="0"></label><button id="artKey">Add key here</button><button id="artDeleteKey">Remove nearest key</button></div><div id="artScore"></div></details><canvas id="waveform" width="900" height="70" aria-label="Audio waveform"></canvas><input id="seek" type="range" min="0" max="12" step="0.01" value="0" aria-label="Time"></section></section>
-</main><footer>RUIDO / SOUND IMAGE STUDIO <span>LOCAL PROCESSING · NO SERVER</span></footer><audio id="audio" hidden></audio><video id="video" playsinline hidden></video><dialog id="manual"><div class="manual-head"><h2>RUIDO / Code manual</h2><button id="manualClose">Close</button></div><div id="manualContent"></div></dialog><dialog id="patterns"><div class="manual-head"><h2>RUIDO / My patterns</h2><button id="patternsClose">Close</button></div><p class="muted">Save reusable code from any engine. Load each pattern as a new layer.</p><div class="actions"><button id="patternSaveHere">Save current code</button><button id="patternsExport">Export library</button><label class="button">Import library<input id="patternsImport" type="file" accept=".json,application/json"></label></div><div class="pattern-filters"><input id="patternSearch" placeholder="Search by name or category" aria-label="Search patterns"><select id="patternFilter" aria-label="Filter by engine"></select></div><p id="patternMessage" role="status"></p><div id="patternList"></div></dialog><script type="module" src="js/main.js"></script><script type="module" src="js/manual.js"></script></body></html>
+background(color)</pre>
+        </details>
+      </section>
+
+      <details class="diagnostic-panel">
+        <summary>Diagnostics / activity log</summary>
+        <pre id="diagnosticLog" class="muted"></pre>
+        <button id="downloadLog">Download log</button>
+      </details>
+
+      <!-- Timeline -->
+      <section class="timeline">
+        <h2>04 / Audio and time</h2>
+
+        <div class="actions">
+          <label>Duration <input id="duration" type="number" min="1" max="3600" value="12"> s</label>
+        </div>
+
+        <details class="artist-panel" open>
+          <summary>SCORE / visual score</summary>
+
+          <div class="actions">
+            <label>In (s) <input id="artStart" type="number" min="0" step="0.1" value="0"></label>
+            <label>Out (s) <input id="artEnd" type="number" min="0" step="0.1" value="3600"></label>
+            <label>Opacity <input id="artOpacity" type="range" min="0" max="1" step="0.01" value="1"></label>
+            <label>Scale <input id="artScale" type="range" min="0.05" max="3" step="0.01" value="1"></label>
+            <label>Rotation <input id="artRotation" type="range" min="-360" max="360" step="1" value="0"></label>
+            <button id="artKey">Add key here</button>
+            <button id="artDeleteKey">Remove nearest key</button>
+          </div>
+
+          <div id="artScore"></div>
+        </details>
+
+        <canvas id="waveform" width="900" height="70" aria-label="Audio waveform"></canvas>
+        <input id="seek" type="range" min="0" max="12" step="0.01" value="0" aria-label="Time">
+      </section>
+
+    </section>
+  </main>
+
+  <footer>RUIDO / SOUND IMAGE STUDIO <span>LOCAL PROCESSING · NO SERVER</span></footer>
+
+  <audio id="audio" hidden></audio>
+  <video id="video" playsinline hidden></video>
+
+  <dialog id="manual">
+    <div class="manual-head">
+      <h2>RUIDO / Code manual</h2>
+      <button id="manualClose">Close</button>
+    </div>
+    <div id="manualContent"></div>
+  </dialog>
+
+  <dialog id="patterns">
+    <div class="manual-head">
+      <h2>RUIDO / My patterns</h2>
+      <button id="patternsClose">Close</button>
+    </div>
+    <p class="muted">Save reusable code from any engine. Load each pattern as a new layer.</p>
+
+    <div class="actions">
+      <button id="patternSaveHere">Save current code</button>
+      <button id="patternsExport">Export library</button>
+      <label class="button">Import library
+        <input id="patternsImport" type="file" accept=".json,application/json">
+      </label>
+    </div>
+
+    <div class="pattern-filters">
+      <input id="patternSearch" placeholder="Search by name or category" aria-label="Search patterns">
+      <select id="patternFilter" aria-label="Filter by engine"></select>
+    </div>
+
+    <p id="patternMessage" role="status"></p>
+    <div id="patternList"></div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/manual.js"></script>
+</body>
+</html>
