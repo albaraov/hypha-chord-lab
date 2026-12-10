@@ -1,24 +1,32 @@
-# RUIDO / CODE 9.0
+# HYPHA / Chord Lab
 
-An audiovisual creative-coding lab that runs locally in the browser. Write code in JavaScript, p5.js, Python (Pyodide) or an experimental video engine, layer it, and make it react to sound.
+A harmony and listening lab. Type a chord progression, hear it with different timbres, and copy the equivalent code for [Strudel](https://strudel.cc).
+
+**Live demo:** https://albaraov.github.io/hypha-chord-lab/
 
 ## Features
-- Layered compositions with JavaScript, p5.js, Python and experimental video engines
-- Audio-reactive visuals: bass/mid/high bands, beat and BPM estimation, waveform and spectrum
-- Sound choreography, gesture recording, MIDI control and a visual score timeline
-- Pattern library, project save/restore (JSON), PNG and real-time video export
 
-## Run locally
-1. Install Python 3.
-2. Run `python3 server.py` (Windows: `py -3 server.py`), or use `iniciar_ruido.command` (Mac) / `iniciar_ruido.bat` (Windows).
-3. Open `http://localhost:8000` in Chrome.
+- **Progression.** Enter chords separated by spaces, commas or dashes (`G - Bm - C - Cmaj7`). Both English and Latin chord names work (`Lam - Sim - Rem`), along with accidentals written as `#`, `b`, `♯` and `♭`. Three example progressions are one click away.
+- **Chord types.** Major, minor, `7`, `maj7`, `m7`, `dim`, `dim7`, `aug`, `sus2`, `sus4`, `add9`, `madd9`, `5`, `6`, `m6` and `m7b5`.
+- **Single-chord audition.** Click any chord to hear it on its own, with its notes shown.
+- **Instruments.** Soft piano, clean electric guitar, ambient guitar, electric bass, strings, analog synth, sine sub-bass and bell.
+- **Playing style.** Chords, arpeggio, drone, repeating riff, or roots only.
+- **Controls.** Octave, tempo, duration, filter, reverb and volume, all adjustable in real time, plus a loop option.
+- **Strudel code.** Generates the pattern with `setcpm`, `note`, `s`, `slow`, `attack`, `release`, `lpf`, `room` and `gain`, ready to copy or open in Strudel.
 
-Do not open `index.html` via `file://`. p5.js and Pyodide are loaded from jsDelivr on demand, so an internet connection is needed for those engines.
+## Usage
 
-## Status
-Experimental. Unit tests (`tests/`) use simulated workers and DOM and do not certify playback or export in a real browser. Only run code you trust.
+It is a single static page with no dependencies and no build step. Open `index.html` in a browser, or publish it as-is on GitHub Pages.
 
-> Note: the interface is in English; some in-app messages, the manual and the code examples are still in Spanish.
+## Notes
 
-## Author
-Alba Rodríguez Álvarez · Sound designer & creative coder
+- All audio is synthesized locally with the Web Audio API. Nothing external is loaded.
+- The timbres are approximations, not the original Strudel samples, so the result in Strudel will sound different.
+- Browsers require a click before audio can play.
+
+## Structure
+
+```
+index.html    the whole page (HTML, CSS and JS)
+README.md
+```
