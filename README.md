@@ -2,7 +2,7 @@
 
 A harmony and listening lab. Type a chord progression, hear it with different timbres, and copy the equivalent code for [Strudel](https://strudel.cc).
 
-**Live demo:** https://hyphachordlab.netlify.app/
+**Live demo:** [https://hyphachordlab.netlify.app/](https://albaraov.github.io/hypha-chord-lab/)
 
 ## Features
 
