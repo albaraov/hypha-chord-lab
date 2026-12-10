@@ -1,4 +1,5 @@
-# hypha-chord-lab
+# HYPHA Chord Lab
+
 A browser-based harmony lab for exploring chord progressions and hearing them instantly.
 
 **Live demo:** https://albaraov.github.io/hypha-chord-lab/
@@ -16,4 +17,3 @@ Single HTML file, vanilla JavaScript and the Web Audio API. Sounds are synthesiz
 
 ## Author
 Alba Rodríguez Álvarez · Sound designer & creative coder
-
