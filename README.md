@@ -2,7 +2,7 @@
 
 A harmony and listening lab. Type a chord progression, hear it with different timbres, and copy the equivalent code for [Strudel](https://strudel.cc).
 
-**Live demo:** https://albaraov.github.io/hypha-chord-lab/
+**Live demo:** [[https://albaraov.github.io/hypha-chord-lab/](https://albaraov.github.io/hypha-chord-lab/)](https://albaraov.github.io/hypha-chord-lab/)
 
 ## Features
 
