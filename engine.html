@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; media-src 'none'; worker-src 'none';"><title>RUIDO engine</title></head><body style="margin:0"><script>
+let initialized=false, engine, source, copy, context, env={audio:{bass:0,mid:0,high:0,beat:0,volume:0,kick:0,onset:0,flux:0,bpm:0,beatPhase:0,waveform:[],spectrum:[]},time:0}, last=0, lang, ready=false;
+const send=(data,transfer=[])=>parent.postMessage(data,'*',transfer);
+const error=e=>send({type:'error',message:String(e?.message||e)});
+window.addEventListener('error',e=>error(e.error||e.message));
+window.addEventListener('unhandledrejection',e=>error(e.reason));
+function load(url){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=url;s.onload=resolve;s.onerror=()=>reject(Error('No se pudo cargar '+lang+' desde CDN'));document.head.append(s);});}
+async function init(d){
+ lang=d.language;env.ruidoWidth=d.width;env.ruidoHeight=d.height;
+ copy=document.createElement('canvas');copy.width=d.width;copy.height=d.height;context=copy.getContext('2d');if(!context)throw Error('No se pudo crear el lienzo de composicion 2D');
+ if(lang==='p5.js'){
+ await load('https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js');
+ engine=new p5(p=>{
+ env.gesture={x:0,y:0,active:false,pressure:0};env.seed=1;env.param=(n,d=.5)=>d;env.randomAt=i=>{let x=Math.sin(127.1+i*311.7)*43758.5453;return x-Math.floor(x);};
+ let sketch;
+ try{sketch=new Function('p','env','with(p){with(env){'+d.code+'\n;return {setup:typeof setup===\'function\'?setup:null,draw:typeof draw===\'function\'?draw:null};}}')(p,env);}catch(e){error(e);return;}
+ p.setup=()=>{try{p.pixelDensity(1);const c=p.createCanvas(d.width,d.height);source=c.elt;sketch.setup?.();source=p.canvas;p.noLoop();ready=true;send({type:'ready'});}catch(e){error(e);}};
+ p.draw=()=>{try{sketch.draw?.();}catch(e){error(e);}};
+ });
+ }else throw Error('Motor desconocido');
+}
+window.addEventListener('message',async e=>{if(e.source!==parent||!e.data)return;const d=e.data;try{
+ if(d.type==='init'&&!initialized){initialized=true;await init(d);return;}
+ if(d.type!=='frame'||!ready)return;
+ env.audio=d.audio;env.time=d.audio.time||0;env.gesture=d.audio.gesture||{};env.seed=d.audio.seed??1;env.param=(name,fallback=.5)=>d.audio.controls?.[typeof name==='number'?name:['Materia','Corriente','Memoria','Caos','Pulso','Dispersión'].indexOf(name)]??fallback;env.randomAt=i=>{let x=Math.sin(env.seed*127.1+i*311.7)*43758.5453;return x-Math.floor(x);};
+ engine.redraw();last=env.time;
+ context.clearRect(0,0,copy.width,copy.height);context.drawImage(source,0,0,copy.width,copy.height);
+ const bitmap=await createImageBitmap(copy);send({type:'frame',bitmap},[bitmap]);
+ }catch(err){error(err);}});
+</script></body></html>
