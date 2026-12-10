@@ -1,316 +1,595 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RUIDO / Creative Lab</title>
-  <link rel="stylesheet" href="css/styles.css">
-</head>
-
-<body>
-  <header>
-    <div class="brand">RUIDO<span>®</span><small> CODE / 9.0</small></div>
-
-    <div class="actions">
-      <button id="patternsOpen">My patterns</button>
-      <button id="manualOpen">Manual / learn</button>
-      <button id="undo">Undo</button>
-      <button id="redo">Redo</button>
-      <button id="new">New</button>
-      <button id="recovery" disabled>Restore backup</button>
-      <button id="save">Save project</button>
-      <label class="button">Open<input id="open" type="file" accept=".json"></label>
-      <button id="png">PNG</button>
-
-      <label>Resolution
-        <select id="exportResolution">
-          <option value="1080">Full HD</option>
-          <option value="2160">4K</option>
-          <option value="native">Original</option>
-        </select>
-      </label>
-
-      <label>FPS
-        <select id="exportFps">
-          <option value="60">60</option>
-          <option value="30">30</option>
-        </select>
-      </label>
-
-      <button class="accent" id="export">Export video</button>
-    </div>
-  </header>
-
-  <main class="coding-mode">
-
-    <!-- Left panel: layers, signal, dance -->
-    <aside id="leftPanel">
-      <h2>01 / Layers</h2>
-
-      <label for="newLanguage">Engine for the new layer</label>
-      <select id="newLanguage" class="wide"></select>
-      <button id="addCode" class="wide">+ Code layer</button>
-
-      <div id="layers"></div>
-
-      <div class="actions">
-        <button id="up" title="Move layer up">↑</button>
-        <button id="down" title="Move layer down">↓</button>
-        <button id="duplicate">Duplicate</button>
-        <button id="remove">Delete</button>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HYPHA / Chord Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111412;
+      color: #e5e8e2;
+      font: 15px system-ui;
+    }
+    main {
+      max-width: 950px;
+      margin: auto;
+      padding: 40px 24px;
+    }
+    header {
+      border-bottom: 1px solid #38413b;
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+    h1 {
+      letter-spacing: 0.35em;
+      font-size: 30px;
+      margin: 0;
+    }
+    small,
+    label {
+      color: #a7b3a8;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+    section {
+      border: 1px solid #353d37;
+      border-radius: 12px;
+      padding: 22px;
+      margin: 16px 0;
+      background: #191e1a;
+    }
+    input,
+    select,
+    button,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: #101511;
+      border: 1px solid #49564c;
+      border-radius: 6px;
+      padding: 12px;
+    }
+    input[type="text"],
+    textarea {
+      width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    button.active {
+      background: #374a3b;
+    }
+    button.primary {
+      background: #b8cdb8;
+      color: #101511;
+      border: 0;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+    }
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #b8cdb8;
+      padding: 0;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .chord {
+      flex: 1;
+      min-width: 100px;
+      text-align: left;
+    }
+    .chord strong {
+      font-size: 23px;
+      display: block;
+    }
+    .chord small {
+      display: block;
+      margin-top: 5px;
+    }
+    textarea {
+      font: 13px monospace;
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+    #status {
+      min-height: 24px;
+      color: #b8cdb8;
+    }
+    a {
+      color: #b8cdb8;
+    }
+    p {
+      line-height: 1.6;
+    }
+    #error {
+      color: #efb6a2;
+    }
+    footer {
+      color: #9ba79c;
+      font-size: 13px;
+    }
+  </style>
+  <main>
+    <header>
+      <small>SONIC TOOLS / 01</small>
+      <h1>HYPHA</h1>
+      <p>Chord Lab — laboratorio de armonia y escucha</p>
+    </header>
+    <section>
+      <h2>01 / Progresion</h2>
+      <input id="progression" type="text" value="G - Bm - C - Cmaj7" aria-label="Progresion" />
+      <div class="row" id="presets">
+        <button>G - Bm - C - Cmaj7</button>
+        <button>G - B - C - Cm</button>
+        <button>Lam - Sim - Rem</button>
       </div>
-
-      <h2>02 / Signal</h2>
-
-      <label class="button wide">Load audio or video
-        <input type="file" id="media" accept="audio/*,video/*">
-      </label>
-      <p id="mediaName">No file · free composition</p>
-
-      <div id="beatLamp" role="status">BEAT · waiting for audio</div>
-      <button id="mic" class="wide">Enable microphone</button>
-
-      <div id="meters"></div>
-      <canvas id="spectrum" width="220" height="65" aria-label="Frequency spectrum"></canvas>
-
-      <p id="tempo">Tempo: —</p>
-      <label>BPM manual
-        <input id="manualBpm" type="number" min="0" max="300" value="0">
-      </label>
-      <p class="muted">0 = automatic. Adjust the offset to align the beats.</p>
-      <label>Offset (s)
-        <input id="beatOffset" type="number" min="-10" max="10" step="0.01" value="0">
-      </label>
-
-      <button id="clearMedia" class="wide">Disconnect signal</button>
-
-      <label>Analysis gain
-        <input id="gain" type="range" min="0.2" max="4" step="0.1" value="1">
-      </label>
-      <label>Rhythm sensitivity
-        <input id="sensitivity" type="range" min="0.5" max="2.5" step="0.05" value="1.35">
-      </label>
-      <label>Motion tail
-        <input id="release" type="range" min="0.06" max="0.65" step="0.01" value="0.18">
-      </label>
-
-      <section class="dance-controls">
-        <h2>03 / Sound choreography</h2>
-
-        <label><input id="autoDance" type="checkbox" checked> Auto dance</label>
-
-        <label>Motion
-          <select id="danceProfile">
-            <option value="suave">Soft / contemplative</option>
-            <option value="organico" selected>Organic</option>
-            <option value="pulso">Pulse / percussion</option>
-          </select>
-        </label>
-
-        <label>Intensity <output id="danceAmountLabel">65%</output>
-          <input id="danceAmount" type="range" min="0" max="150" value="65" step="5">
-        </label>
-
-        <p id="danceStatus" class="muted" role="status">Waiting for sound</p>
-        <p class="muted">Animates any code without rewriting it. You can exclude a layer from the editor.</p>
-      </section>
-    </aside>
-
-    <!-- Main workspace -->
-    <section class="workspace">
-
-      <div class="toolbar">
-        <button id="panels">Panels</button>
-        <button id="full">Full screen</button>
-        <button id="play">Pause</button>
-        <button id="reset">Reset time</button>
-
-        <label>Format
-          <select id="format">
-            <option value="1280,720">16:9</option>
-            <option value="1080,1080">1:1</option>
-            <option value="1080,1350">4:5</option>
-            <option value="720,1280">9:16</option>
-          </select>
-        </label>
-
-        <label>Background
-          <input id="background" type="color" value="#08090b">
-        </label>
-
-        <label title="Ignores backgrounds set by code layers">
-          <input id="studioBackground" type="checkbox"> Use editor background
-        </label>
-      </div>
-
-      <div class="stage" id="stage">
-        <canvas id="canvas" width="1280" height="720" aria-label="Composition canvas"></canvas>
-      </div>
-
-      <div class="toolbar">
-        <span id="diagnostics" class="muted">Measuring FPS…</span>
-        <span id="clock">00:00</span>
-        <span id="status" role="status">Studio open</span>
-        <span class="muted">Drag to move the layer</span>
-      </div>
-
-      <!-- Manual drawing / gesture tools -->
-      <details id="artistPanel" class="artist-panel" open>
-        <summary>GESTURE / MATTER / LIVE — manual intervention</summary>
-
-        <div class="actions">
-          <label>Tool
-            <select id="artTool">
-              <option value="move">Move layer</option>
-              <option value="gesture">Gesture for code</option>
-              <option value="ink">White ink</option>
-              <option value="scratch">Incision</option>
-              <option value="erase">Erase matter</option>
-              <option value="reveal">Reveal mask</option>
-            </select>
-          </label>
-          <label>Stroke <input id="artBrush" type="range" min="1" max="100" value="12"></label>
-          <label><input id="artRecord" type="checkbox"> Record gestures</label>
-          <button id="artClear">Clear marks</button>
-          <button id="artClearGesture">Delete gestures</button>
-          <button id="artMidi">Connect MIDI</button>
-        </div>
-
-        <p id="artStatus" class="muted">Select a tool and draw on the canvas. Gestures are recorded during playback.</p>
-
-        <div id="artKnobs" class="art-knobs"></div>
-
-        <div class="actions">
-          <label>Seed <input id="artSeed" type="number" min="0" max="2147483647" value="1"></label>
-          <button id="artFreeze">Freeze time</button>
-          <label><input id="artReverse" type="checkbox"> Reverse time</label>
-          <label>Loop start <input id="artLoopStart" type="number" min="0" step="0.1" value="0"></label>
-          <label>Loop end <input id="artLoopEnd" type="number" min="0" step="0.1" value="0"></label>
-        </div>
-
-        <label>Artist notebook
-          <textarea id="artNotes" rows="3" maxlength="4000" placeholder="Decisions, tests, variations…"></textarea>
-        </label>
-      </details>
-
-      <!-- Code editor -->
-      <section id="codePanel" class="code-panel">
-        <h2>CODE / Creative coding</h2>
-        <p class="muted">Choose JavaScript, p5.js, Python or Experimental video for each layer. Edit the algorithm and press Run. Python may take a while to load the first time.</p>
-
-        <div class="actions">
-          <label>Engine <select id="language"></select></label>
-          <select id="codeExample" aria-label="Examples"></select>
-          <button id="loadExample">Load example</button>
-          <button id="patternSave">Save pattern</button>
-          <button id="runCode" class="accent">Run code</button>
-        </div>
-
-        <section id="videoControls" hidden>
-          <label class="button">Import layer video
-            <input type="file" id="videoFile" accept="video/*,.mov,.mp4,.webm">
-          </label>
-          <p id="videoFileName" class="muted"></p>
-          <p class="muted">Video has no sound of its own; load music from Signal. When opening a project, import the file again.</p>
-        </section>
-
-        <textarea id="codeEditor" spellcheck="false" aria-label="Creative code"></textarea>
-        <p id="draftStatus" class="muted"></p>
-        <p id="codeStatus" role="status"></p>
-
-        <div class="actions">
-          <label><input id="layerDance" type="checkbox" checked> This layer dances</label>
-          <label>Layer color <input id="layerColor" type="color" value="#ffffff"></label>
-          <label><input id="overrideColor" type="checkbox"> Override code colors</label>
-        </div>
-
-        <details>
-          <summary>RUIDO JavaScript and Python quick reference</summary>
-          <p>Origin (0,0) at the center of the layer. Variables: width, height, time, audio.bass, audio.mid, audio.high, audio.volume, audio.beat, audio.kick, audio.onset, audio.flux, audio.bpm, audio.beatPhase, audio.waveform, audio.spectrum. BPM and phase are estimates or manual settings.</p>
-<pre>circle(x,y,radius,color,alpha)
-ellipse(x,y,rx,ry,angle,color,alpha)
-line(x,y,x2,y2,color,width)
-rect(x,y,w,h,color)
-text(text,x,y,size,color,alpha)
-background(color)</pre>
-        </details>
-      </section>
-
-      <details class="diagnostic-panel">
-        <summary>Diagnostics / activity log</summary>
-        <pre id="diagnosticLog" class="muted"></pre>
-        <button id="downloadLog">Download log</button>
-      </details>
-
-      <!-- Timeline -->
-      <section class="timeline">
-        <h2>04 / Audio and time</h2>
-
-        <div class="actions">
-          <label>Duration <input id="duration" type="number" min="1" max="3600" value="12"> s</label>
-        </div>
-
-        <details class="artist-panel" open>
-          <summary>SCORE / visual score</summary>
-
-          <div class="actions">
-            <label>In (s) <input id="artStart" type="number" min="0" step="0.1" value="0"></label>
-            <label>Out (s) <input id="artEnd" type="number" min="0" step="0.1" value="3600"></label>
-            <label>Opacity <input id="artOpacity" type="range" min="0" max="1" step="0.01" value="1"></label>
-            <label>Scale <input id="artScale" type="range" min="0.05" max="3" step="0.01" value="1"></label>
-            <label>Rotation <input id="artRotation" type="range" min="-360" max="360" step="1" value="0"></label>
-            <button id="artKey">Add key here</button>
-            <button id="artDeleteKey">Remove nearest key</button>
-          </div>
-
-          <div id="artScore"></div>
-        </details>
-
-        <canvas id="waveform" width="900" height="70" aria-label="Audio waveform"></canvas>
-        <input id="seek" type="range" min="0" max="12" step="0.01" value="0" aria-label="Time">
-      </section>
-
+      <p id="error" role="alert"></p>
+      <div id="chords" class="row"></div>
+      <small>Pulsa un acorde para escucharlo individualmente.</small>
     </section>
+    <section>
+      <h2>02 / Instrumento y escucha</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="instrument">Instrumento</label>
+          <select id="instrument">
+            <option value="piano">Piano suave</option>
+            <option value="electric">Guitarra electrica limpia</option>
+            <option value="drone">Guitarra ambiental</option>
+            <option value="bass">Bajo electrico</option>
+            <option value="strings">Cuerdas</option>
+            <option value="analog">Sintetizador analogico</option>
+            <option value="sine">Subgrave sinusoidal</option>
+            <option value="bell">Campana</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mode">Interpretacion</label>
+          <select id="mode">
+            <option value="chords">Acordes</option>
+            <option value="arp">Arpegio</option>
+            <option value="drone">Drone</option>
+            <option value="riff">Riff repetitivo</option>
+            <option value="bass">Fundamentales</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="octave">Octava</label>
+          <select id="octave">
+            <option>1</option>
+            <option>2</option>
+            <option selected>3</option>
+            <option>4</option>
+            <option>5</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bpm">
+            Tempo
+            <span id="bpmV"></span>
+          </label>
+          <input id="bpm" type="range" min="20" max="180" value="48" />
+        </div>
+        <div class="field">
+          <label for="slow">
+            Duracion
+            <span id="slowV"></span>
+          </label>
+          <input id="slow" type="range" min="0.5" max="4" step="0.5" value="1" />
+        </div>
+        <div class="field">
+          <label for="filter">
+            Filtro
+            <span id="filterV"></span>
+          </label>
+          <input id="filter" type="range" min="100" max="8000" step="100" value="2500" />
+        </div>
+        <div class="field">
+          <label for="reverb">
+            Reverberacion
+            <span id="reverbV"></span>
+          </label>
+          <input id="reverb" type="range" min="0" max="1" step="0.05" value="0.65" />
+        </div>
+        <div class="field">
+          <label for="volume">
+            Volumen
+            <span id="volumeV"></span>
+          </label>
+          <input id="volume" type="range" min="0.01" max="0.5" step="0.01" value="0.15" />
+        </div>
+      </div>
+      <div class="row">
+        <button id="play" class="primary">&#9654; Escuchar progresion</button>
+        <button id="stop">&#9632; Detener</button>
+        <label>
+          <input type="checkbox" id="loop" checked />
+          Repetir
+        </label>
+      </div>
+      <p id="status" aria-live="polite">Preparado para escuchar</p>
+      <small>
+        Los timbres son aproximaciones sintetizadas localmente; no son las muestras originales de
+        Strudel.
+      </small>
+    </section>
+    <section>
+      <h2>03 / Codigo Strudel</h2>
+      <textarea id="code" readonly></textarea>
+      <div class="row">
+        <button id="copy">Copiar codigo</button>
+        <a href="https://strudel.cc" target="_blank" rel="noopener">Abrir Strudel</a>
+      </div>
+    </section>
+    <footer>HYPHA / Herramienta de composicion. Audio local mediante Web Audio API.</footer>
   </main>
-
-  <footer>RUIDO / SOUND IMAGE STUDIO <span>LOCAL PROCESSING · NO SERVER</span></footer>
-
-  <audio id="audio" hidden></audio>
-  <video id="video" playsinline hidden></video>
-
-  <dialog id="manual">
-    <div class="manual-head">
-      <h2>RUIDO / Code manual</h2>
-      <button id="manualClose">Close</button>
-    </div>
-    <div id="manualContent"></div>
-  </dialog>
-
-  <dialog id="patterns">
-    <div class="manual-head">
-      <h2>RUIDO / My patterns</h2>
-      <button id="patternsClose">Close</button>
-    </div>
-    <p class="muted">Save reusable code from any engine. Load each pattern as a new layer.</p>
-
-    <div class="actions">
-      <button id="patternSaveHere">Save current code</button>
-      <button id="patternsExport">Export library</button>
-      <label class="button">Import library
-        <input id="patternsImport" type="file" accept=".json,application/json">
-      </label>
-    </div>
-
-    <div class="pattern-filters">
-      <input id="patternSearch" placeholder="Search by name or category" aria-label="Search patterns">
-      <select id="patternFilter" aria-label="Filter by engine"></select>
-    </div>
-
-    <p id="patternMessage" role="status"></p>
-    <div id="patternList"></div>
-  </dialog>
-
-  <script type="module" src="js/main.js"></script>
-  <script type="module" src="js/manual.js"></script>
-</body>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const roots = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 },
+      latin = { do: "C", re: "D", mi: "E", fa: "F", sol: "G", la: "A", si: "B" },
+      types = {
+        "": [0, 4, 7],
+        M: [0, 4, 7],
+        maj: [0, 4, 7],
+        m: [0, 3, 7],
+        min: [0, 3, 7],
+        7: [0, 4, 7, 10],
+        maj7: [0, 4, 7, 11],
+        M7: [0, 4, 7, 11],
+        m7: [0, 3, 7, 10],
+        dim: [0, 3, 6],
+        dim7: [0, 3, 6, 9],
+        aug: [0, 4, 8],
+        sus2: [0, 2, 7],
+        sus4: [0, 5, 7],
+        add9: [0, 4, 7, 14],
+        madd9: [0, 3, 7, 14],
+        5: [0, 7],
+        6: [0, 4, 7, 9],
+        m6: [0, 3, 7, 9],
+        m7b5: [0, 3, 6, 10],
+      };
+    const names = ["c", "cs", "d", "eb", "e", "f", "fs", "g", "ab", "a", "bb", "b"];
+    const sounds = {
+      piano: "piano",
+      electric: "gm_electric_guitar_clean",
+      drone: "gm_electric_guitar_clean",
+      bass: "gm_electric_bass_finger",
+      strings: "gm_string_ensemble_1",
+      analog: "sawtooth",
+      sine: "sine",
+      bell: "sine",
+    };
+    const noteName = (n) => names[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
+    function parse(t, oct) {
+      let v = t
+        .replace(/^(do|re|mi|fa|sol|la|si)/i, (x) => latin[x.toLowerCase()])
+        .replaceAll("♯", "#")
+        .replaceAll("♭", "b");
+      let m = v.match(/^([A-Ga-g])([#b]?)(.*)$/);
+      if (!m || !Object.hasOwn(types, m[3])) throw Error("Acorde no reconocido: " + t);
+      let root =
+        (oct + 1) * 12 + roots[m[1].toUpperCase()] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+      return { label: t, notes: types[m[3]].map((i) => root + i) };
+    }
+    let chords = [],
+      ctx,
+      master,
+      dry,
+      wet,
+      filter,
+      voices = [],
+      timer = null,
+      playing = false,
+      index = 0;
+    function cfg() {
+      return {
+        inst: $("instrument").value,
+        mode: $("mode").value,
+        oct: +$("octave").value,
+        bpm: +$("bpm").value,
+        slow: +$("slow").value,
+        cut: +$("filter").value,
+        rev: +$("reverb").value,
+        vol: +$("volume").value,
+      };
+    }
+    function sequence(c, mode) {
+      if (mode === "bass") return [[c.notes[0]]];
+      if (mode === "arp") return c.notes.map((n) => [n]);
+      if (mode === "riff") {
+        let n = c.notes;
+        return [n[0], ...n.slice(1), n[1], n[0], ...n.slice(1), n[1]].map((v) => [v]);
+      }
+      return [c.notes];
+    }
+    function envelope(c) {
+      if (c.mode === "drone" || c.inst === "drone") return [1.4, 4];
+      if (c.inst === "strings") return [0.25, 1.8];
+      if (c.inst === "analog") return [0.12, 1.4];
+      return [0.012, 0.65];
+    }
+    function update() {
+      let c = cfg();
+      for (let k of ["bpm", "slow", "filter", "reverb", "volume"])
+        $(k + "V").textContent = $(k).value;
+      try {
+        chords = $("progression")
+          .value.trim()
+          .split(/[\s,;|–—-]+/)
+          .filter(Boolean)
+          .map((t) => parse(t, c.oct));
+        if (!chords.length) throw Error("Introduce acordes.");
+        $("error").textContent = "";
+        $("play").disabled = false;
+        $("chords").replaceChildren();
+        chords.forEach((v, i) => {
+          let b = document.createElement("button");
+          b.className = "chord";
+          let st = document.createElement("strong");
+          st.textContent = v.label;
+          let sm = document.createElement("small");
+          sm.textContent = v.notes.map(noteName).join(" · ");
+          b.append(st, sm);
+          b.onclick = () => audition(i);
+          $("chords").append(b);
+        });
+        let pat = chords
+          .map((v) => {
+            let seq = sequence(v, c.mode);
+            return seq.length === 1
+              ? seq[0].length === 1
+                ? noteName(seq[0][0])
+                : "[" + seq[0].map(noteName).join(",") + "]"
+              : "[" + seq.flat().map(noteName).join(" ") + "]";
+          })
+          .join(" ");
+        let [a, r] = envelope(c);
+        $("code").value =
+          `setcpm(${c.bpm}/4)\n\n$: note("<${pat}>")\n  .s("${sounds[c.inst]}")\n  .slow(${c.slow})\n  .attack(${a})\n  .release(${r})\n  .lpf(${c.cut})\n  .room(${c.rev})\n  .gain(${c.vol})`;
+      } catch (e) {
+        chords = [];
+        $("error").textContent = e.message;
+        $("code").value = "";
+        $("chords").replaceChildren();
+        $("play").disabled = true;
+        stop();
+      }
+      if (ctx) {
+        master.gain.setTargetAtTime(c.vol, ctx.currentTime, 0.04);
+        filter.frequency.setTargetAtTime(c.cut, ctx.currentTime, 0.04);
+        wet.gain.setTargetAtTime(c.rev * 0.65, ctx.currentTime, 0.04);
+      }
+    }
+    async function init() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain();
+        filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        dry = ctx.createGain();
+        wet = ctx.createGain();
+        let conv = ctx.createConvolver(),
+          len = ctx.sampleRate * 3,
+          buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          let a = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        }
+        conv.buffer = buf;
+        filter.connect(dry);
+        filter.connect(conv);
+        conv.connect(wet);
+        dry.connect(master);
+        wet.connect(master);
+        let comp = ctx.createDynamicsCompressor();
+        master.connect(comp);
+        comp.connect(ctx.destination);
+      }
+      await ctx.resume();
+      update();
+    }
+    function voice(m, t, d, c, scale) {
+      let f = 440 * 2 ** ((m - 69) / 12),
+        [attack, release] = envelope(c),
+        partials = {
+          piano: [
+            [1, 1, "sine"],
+            [2, 0.28, "sine"],
+            [3, 0.13, "sine"],
+            [4, 0.06, "sine"],
+          ],
+          electric: [
+            [1, 1, "triangle"],
+            [2, 0.2, "sine"],
+            [3, 0.12, "sine"],
+          ],
+          drone: [
+            [1, 1, "triangle"],
+            [1.003, 0.4, "triangle"],
+            [2, 0.12, "sine"],
+          ],
+          bass: [
+            [1, 1, "triangle"],
+            [2, 0.18, "sine"],
+          ],
+          strings: [
+            [1, 1, "sawtooth"],
+            [1.004, 0.6, "sawtooth"],
+          ],
+          analog: [
+            [1, 1, "sawtooth"],
+            [0.997, 0.5, "triangle"],
+          ],
+          sine: [[1, 1, "sine"]],
+          bell: [
+            [1, 1, "sine"],
+            [2.76, 0.2, "sine"],
+            [5.4, 0.09, "sine"],
+          ],
+        }[c.inst];
+      let env = ctx.createGain();
+      env.connect(filter);
+      let peak =
+        (0.35 * scale) /
+        Math.max(
+          1,
+          partials.reduce((s, p) => s + p[1], 0),
+        );
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(peak, t + Math.min(attack, d * 0.8));
+      let pluck = ["piano", "electric", "bass", "bell"].includes(c.inst) && c.mode !== "drone";
+      env.gain.exponentialRampToValueAtTime(peak * (pluck ? 0.12 : 0.75), t + d);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + d + release);
+      let os = [];
+      for (let [ratio, amp, type] of partials) {
+        let o = ctx.createOscillator(),
+          g = ctx.createGain();
+        o.type = type;
+        o.frequency.value = f * ratio;
+        g.gain.value = amp;
+        o.connect(g);
+        g.connect(env);
+        o.start(t);
+        o.stop(t + d + release + 0.03);
+        os.push(o);
+      }
+      let record = { env, os };
+      voices.push(record);
+      os[0].onended = () => {
+        env.disconnect();
+        voices = voices.filter((v) => v !== record);
+      };
+    }
+    function playChord(ch, c, t, seconds) {
+      let seq = sequence(ch, c.mode),
+        step = seconds / seq.length;
+      seq.forEach((ns, i) =>
+        ns.forEach((n) =>
+          voice(
+            n,
+            t + i * step,
+            step * (c.mode === "drone" ? 1 : 0.86),
+            c,
+            1 / Math.sqrt(ns.length),
+          ),
+        ),
+      );
+    }
+    function highlight(i) {
+      [...$("chords").children].forEach((b, j) => b.classList.toggle("active", i === j));
+    }
+    function stop() {
+      playing = false;
+      clearTimeout(timer);
+      timer = null;
+      if (ctx) {
+        let t = ctx.currentTime;
+        for (let v of voices) {
+          try {
+            v.env.gain.cancelScheduledValues(t);
+            v.env.gain.setTargetAtTime(0.0001, t, 0.025);
+            v.os.forEach((o) => o.stop(t + 0.12));
+          } catch {}
+        }
+        voices = [];
+      }
+      highlight(-1);
+      $("status").textContent = "Detenido";
+    }
+    async function audition(i) {
+      stop();
+      try {
+        await init();
+        let c = cfg();
+        if (!chords[i]) return;
+        highlight(i);
+        playChord(chords[i], c, ctx.currentTime + 0.03, Math.min(4, (240 / c.bpm) * c.slow));
+        $("status").textContent = "Escuchando " + chords[i].label;
+      } catch (e) {
+        $("status").textContent = "Audio no disponible: " + e.message;
+      }
+    }
+    async function play() {
+      stop();
+      try {
+        await init();
+        if (!chords.length) return;
+        playing = true;
+        index = 0;
+        tick();
+      } catch (e) {
+        $("status").textContent = "Audio no disponible: " + e.message;
+      }
+    }
+    function tick() {
+      if (!playing || !chords.length) return;
+      if (index >= chords.length) {
+        if (!$("loop").checked) {
+          playing = false;
+          highlight(-1);
+          $("status").textContent = "Progresion finalizada";
+          return;
+        }
+        index = 0;
+      }
+      let c = cfg(),
+        sec = (240 / c.bpm) * c.slow;
+      highlight(index);
+      $("status").textContent =
+        "Escuchando " + chords[index].label + " · " + (index + 1) + "/" + chords.length;
+      playChord(chords[index++], c, ctx.currentTime + 0.035, sec);
+      timer = setTimeout(tick, sec * 1000);
+    }
+    $("play").onclick = play;
+    $("stop").onclick = stop;
+    $("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("code").value);
+      } catch {
+        $("code").select();
+        document.execCommand("copy");
+      }
+    };
+    document.querySelectorAll("#presets button").forEach(
+      (b) =>
+        (b.onclick = () => {
+          $("progression").value = b.textContent;
+          update();
+        }),
+    );
+    for (let id of [
+      "progression",
+      "instrument",
+      "mode",
+      "octave",
+      "bpm",
+      "slow",
+      "filter",
+      "reverb",
+      "volume",
+    ])
+      $(id).addEventListener("input", update);
+    window.addEventListener("pagehide", stop);
+    update();
+  </script>
 </html>
